@@ -335,6 +335,35 @@
           </div>
         </div>
 
+        <div class="ctx-settings-card" id="model-access-card" data-collapsed="true">
+          <button id="btn-collapse-model-access" class="ctx-settings-card-hdr ctx-settings-card-toggle" type="button" aria-expanded="false" aria-controls="model-access-body">
+            <span class="ctx-settings-card-title" data-i18n="modelAccess.title">🔑 模型接入</span>
+            <span class="ctx-settings-card-hdr-right">
+              <span id="model-access-badge" class="key-pill pill-muted" data-i18n="settings.common.reading">读取中…</span>
+              <span class="ctx-settings-card-chevron" aria-hidden="true">▾</span>
+            </span>
+          </button>
+          <div id="model-access-body" class="ctx-settings-card-body" hidden>
+            <div class="ctx-settings-card-desc" data-i18n="modelAccess.desc">选择登录，或填写自定义网关地址和 API Key。保存后重启生效。</div>
+            <div class="ctx-segmented ctx-lang-segmented" id="model-access-segmented" role="group" aria-label="模型接入方式" data-i18n-aria="modelAccess.aria">
+              <button id="btn-model-access-login" class="ctx-seg-btn active" type="button" data-model-access-mode="login" aria-pressed="true" data-i18n="modelAccess.login">登录</button>
+              <button id="btn-model-access-gateway" class="ctx-seg-btn" type="button" data-model-access-mode="gateway" aria-pressed="false" data-i18n="modelAccess.gateway">自定义网关</button>
+            </div>
+            <div id="model-access-gateway-fields" hidden>
+              <label class="network-address-label" for="model-access-url" data-i18n="modelAccess.url">网关地址</label>
+              <input id="model-access-url" class="network-address-input" type="url" placeholder="https://gateway.example" spellcheck="false" autocomplete="off" disabled />
+              <label class="network-address-label" for="model-access-key" data-i18n="modelAccess.key">API Key</label>
+              <input id="model-access-key" class="network-address-input" type="password" placeholder="留空则保持已保存的密钥" spellcheck="false" autocomplete="off" disabled />
+            </div>
+            <div id="model-access-note" class="ctx-client-lang-note" data-i18n="modelAccess.note">选择登录时不使用网关。远程网关必须是 https。本机地址可以使用 http。</div>
+            <div class="ctx-settings-card-actions">
+              <button id="model-access-save" class="unlock-btn unlock-btn-primary" type="button" data-i18n="network.save" disabled>保存设置</button>
+              <button id="model-access-restart" class="unlock-btn unlock-btn-secondary" type="button" data-i18n="network.restart" hidden>立即重启</button>
+            </div>
+            <div id="model-access-result" class="ctx-client-lang-note" role="status" hidden></div>
+          </div>
+        </div>
+
         <div class="ctx-settings-card" id="network-settings-card" data-collapsed="true">
           <button id="btn-collapse-network-settings" class="ctx-settings-card-hdr ctx-settings-card-toggle" type="button" aria-expanded="false" aria-controls="network-settings-body">
             <span class="ctx-settings-card-title" data-i18n="network.title">🌐 网络代理</span>

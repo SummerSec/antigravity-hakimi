@@ -115,6 +115,11 @@ function initializeNetwork(electron) {
     try { applyProxyEnvironment(active); } catch {}
     try { console.warn('[HakimiNetwork] Failed to initialize proxy, falling back to disabled:', err?.message || err); } catch {}
   }
+  try {
+    require('./hakimi-model-access').initializeModelAccess();
+  } catch (err) {
+    try { console.warn('[HakimiModelAccess] init failed:', err?.message || err); } catch {}
+  }
 }
 
 function getNetworkSettings() {

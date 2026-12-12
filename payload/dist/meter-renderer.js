@@ -2152,6 +2152,35 @@
           </div>
         </div>
 
+        <div class="ctx-settings-card" id="model-access-card" data-collapsed="true">
+          <button id="btn-collapse-model-access" class="ctx-settings-card-hdr ctx-settings-card-toggle" type="button" aria-expanded="false" aria-controls="model-access-body">
+            <span class="ctx-settings-card-title" data-i18n="modelAccess.title">🔑 模型接入</span>
+            <span class="ctx-settings-card-hdr-right">
+              <span id="model-access-badge" class="key-pill pill-muted" data-i18n="settings.common.reading">读取中…</span>
+              <span class="ctx-settings-card-chevron" aria-hidden="true">▾</span>
+            </span>
+          </button>
+          <div id="model-access-body" class="ctx-settings-card-body" hidden>
+            <div class="ctx-settings-card-desc" data-i18n="modelAccess.desc">选择登录，或填写自定义网关地址和 API Key。保存后重启生效。</div>
+            <div class="ctx-segmented ctx-lang-segmented" id="model-access-segmented" role="group" aria-label="模型接入方式" data-i18n-aria="modelAccess.aria">
+              <button id="btn-model-access-login" class="ctx-seg-btn active" type="button" data-model-access-mode="login" aria-pressed="true" data-i18n="modelAccess.login">登录</button>
+              <button id="btn-model-access-gateway" class="ctx-seg-btn" type="button" data-model-access-mode="gateway" aria-pressed="false" data-i18n="modelAccess.gateway">自定义网关</button>
+            </div>
+            <div id="model-access-gateway-fields" hidden>
+              <label class="network-address-label" for="model-access-url" data-i18n="modelAccess.url">网关地址</label>
+              <input id="model-access-url" class="network-address-input" type="url" placeholder="https://gateway.example" spellcheck="false" autocomplete="off" disabled />
+              <label class="network-address-label" for="model-access-key" data-i18n="modelAccess.key">API Key</label>
+              <input id="model-access-key" class="network-address-input" type="password" placeholder="留空则保持已保存的密钥" spellcheck="false" autocomplete="off" disabled />
+            </div>
+            <div id="model-access-note" class="ctx-client-lang-note" data-i18n="modelAccess.note">选择登录时不使用网关。远程网关必须是 https。本机地址可以使用 http。</div>
+            <div class="ctx-settings-card-actions">
+              <button id="model-access-save" class="unlock-btn unlock-btn-primary" type="button" data-i18n="network.save" disabled>保存设置</button>
+              <button id="model-access-restart" class="unlock-btn unlock-btn-secondary" type="button" data-i18n="network.restart" hidden>立即重启</button>
+            </div>
+            <div id="model-access-result" class="ctx-client-lang-note" role="status" hidden></div>
+          </div>
+        </div>
+
         <div class="ctx-settings-card" id="network-settings-card" data-collapsed="true">
           <button id="btn-collapse-network-settings" class="ctx-settings-card-hdr ctx-settings-card-toggle" type="button" aria-expanded="false" aria-controls="network-settings-body">
             <span class="ctx-settings-card-title" data-i18n="network.title">🌐 网络代理</span>
@@ -3211,6 +3240,19 @@
     "network.off": {"zh-CN": "未启用", "zh-TW": "未啟用", "en": "Off"},
     "network.savedPending": {"zh-CN": "已保存，重启后生效。", "zh-TW": "已儲存，重啟後生效。", "en": "Saved. Restart to apply."},
     "network.saved": {"zh-CN": "已保存。", "zh-TW": "已儲存。", "en": "Saved."},
+
+    "modelAccess.title": {"zh-CN": "🔑 模型接入", "zh-TW": "🔑 模型接入", "en": "🔑 Model access"},
+    "modelAccess.desc": {"zh-CN": "选择登录，或填写自定义网关地址和 API Key。保存后重启生效。", "zh-TW": "選擇登入，或填寫自訂網關位址和 API Key。儲存後重啟生效。", "en": "Choose sign-in, or enter a custom gateway address and API key. Restart to apply."},
+    "modelAccess.aria": {"zh-CN": "模型接入方式", "zh-TW": "模型接入方式", "en": "Model access mode"},
+    "modelAccess.login": {"zh-CN": "登录", "zh-TW": "登入", "en": "Sign in"},
+    "modelAccess.gateway": {"zh-CN": "自定义网关", "zh-TW": "自訂網關", "en": "Custom gateway"},
+    "modelAccess.url": {"zh-CN": "网关地址", "zh-TW": "網關位址", "en": "Gateway address"},
+    "modelAccess.key": {"zh-CN": "API Key", "zh-TW": "API Key", "en": "API Key"},
+    "modelAccess.note": {"zh-CN": "选择登录时不使用网关。远程网关必须是 https。本机地址可以使用 http。", "zh-TW": "選擇登入時不使用網關。遠端網關必須是 https。本機位址可以使用 http。", "en": "Sign-in does not use the gateway. A remote gateway must use https. A local address may use http."},
+    "modelAccess.unsaved": {"zh-CN": "未保存", "zh-TW": "尚未儲存", "en": "Unsaved"},
+    "modelAccess.pending": {"zh-CN": "待重启生效", "zh-TW": "待重啟生效", "en": "Restart required"},
+    "modelAccess.saved": {"zh-CN": "已保存。", "zh-TW": "已儲存。", "en": "Saved."},
+    "modelAccess.savedPending": {"zh-CN": "已保存，重启后生效。", "zh-TW": "已儲存，重啟後生效。", "en": "Saved. Restart to apply."},
 
     'sleepBlocker.title': { 'zh-CN': '🌙 防休眠与熄屏', 'zh-TW': '🌙 防休眠與熄屏', en: '🌙 Sleep & Display' },
     'sleepBlocker.desc': { 'zh-CN': '优化原生「保持电脑处于唤醒状态」：默认仅防系统休眠并允许自动熄屏；需要长时间桌面操控（Computer Use）时可开启保持常亮，即时生效无需重启。', 'zh-TW': '最佳化原生「保持電腦處於喚醒狀態」：預設僅防系統休眠並允許自動熄屏；需要長時間桌面操控（Computer Use）時可開啟保持常亮，即時生效無需重啟。', en: 'Optimizes native "Keep computer awake": prevents system sleep while allowing the display to turn off by default. Enable below to keep the screen awake (e.g. for Computer Use). Takes effect immediately.' },
@@ -16963,6 +17005,142 @@
   void refreshNetworkSettings();
 
   // -------------------------------------------------------------
+  // 模型接入：登录，或自定义网关地址与 API Key
+  // -------------------------------------------------------------
+  const modelAccessCard = el('model-access-card');
+  const modelAccessLogin = el('btn-model-access-login');
+  const modelAccessGateway = el('btn-model-access-gateway');
+  const modelAccessFields = el('model-access-gateway-fields');
+  const modelAccessUrl = el('model-access-url');
+  const modelAccessKey = el('model-access-key');
+  const modelAccessBadge = el('model-access-badge');
+  const modelAccessSave = el('model-access-save');
+  const modelAccessRestart = el('model-access-restart');
+  const modelAccessResult = el('model-access-result');
+  let savedModelAccess = null;
+  let modelAccessMode = 'login';
+  let modelAccessSaving = false;
+  let modelAccessRestarting = false;
+
+  function setModelAccessPressed(btn, active) {
+    if (!btn) return;
+    btn.classList?.toggle('active', active);
+    btn.setAttribute?.('aria-pressed', String(active));
+  }
+
+  function renderModelAccess() {
+    if (!modelAccessCard) return;
+    modelAccessCard.hidden = Boolean(getRemoteSshMeta());
+    const gateway = modelAccessMode === 'gateway';
+    setModelAccessPressed(modelAccessLogin, !gateway);
+    setModelAccessPressed(modelAccessGateway, gateway);
+    if (modelAccessFields) modelAccessFields.hidden = !gateway;
+    const dirty = !savedModelAccess || modelAccessMode !== savedModelAccess.mode
+      || (modelAccessUrl?.value || '').trim() !== (savedModelAccess.gatewayUrl || '')
+      || Boolean(modelAccessKey?.value);
+    const pending = Boolean(savedModelAccess?.restartRequired);
+    if (modelAccessUrl) modelAccessUrl.disabled = modelAccessSaving || modelAccessRestarting || !gateway;
+    if (modelAccessKey) modelAccessKey.disabled = modelAccessSaving || modelAccessRestarting || !gateway;
+    if (modelAccessLogin) modelAccessLogin.disabled = modelAccessSaving || modelAccessRestarting;
+    if (modelAccessGateway) modelAccessGateway.disabled = modelAccessSaving || modelAccessRestarting;
+    if (modelAccessSave) modelAccessSave.disabled = modelAccessSaving || modelAccessRestarting || !savedModelAccess || !dirty;
+    if (modelAccessRestart) {
+      modelAccessRestart.hidden = dirty || !pending;
+      modelAccessRestart.disabled = modelAccessSaving || modelAccessRestarting || dirty || !pending;
+    }
+    if (modelAccessBadge && savedModelAccess) {
+      let status = 'login';
+      if (dirty) status = 'unsaved';
+      else if (pending) status = 'pending';
+      else if (savedModelAccess.mode === 'gateway') status = 'gateway';
+      modelAccessBadge.textContent = t(`modelAccess.${status}`);
+      modelAccessBadge.className = `key-pill ${dirty || pending ? 'pill-warn' : 'pill-ok'}`;
+    }
+  }
+
+  function showModelAccessResult(text) {
+    if (!modelAccessResult) return;
+    modelAccessResult.textContent = text;
+    modelAccessResult.hidden = !text;
+  }
+
+  async function refreshModelAccess() {
+    if (!modelAccessCard || getRemoteSshMeta()) return;
+    const apiFn = typeof window !== 'undefined' ? window.contextMeterAPI?.modelAccessSettings : null;
+    if (typeof apiFn !== 'function') {
+      if (modelAccessBadge) modelAccessBadge.textContent = t('mod.readFail');
+      showModelAccessResult(t('msg.noHostBridge'));
+      return;
+    }
+    try {
+      const res = await apiFn();
+      if (!res?.ok) throw new Error(res?.error || t('mod.readFail'));
+      savedModelAccess = res.data;
+      modelAccessMode = res.data.mode === 'gateway' ? 'gateway' : 'login';
+      if (modelAccessUrl) modelAccessUrl.value = res.data.gatewayUrl || '';
+      if (modelAccessKey) modelAccessKey.value = '';
+      showModelAccessResult(res.data.initError || '');
+      renderModelAccess();
+    } catch (error) {
+      if (modelAccessBadge) modelAccessBadge.textContent = t('mod.readFail');
+      showModelAccessResult(error?.message || t('mod.readFail'));
+    }
+  }
+
+  function chooseModelAccess(mode) {
+    modelAccessMode = mode === 'gateway' ? 'gateway' : 'login';
+    renderModelAccess();
+  }
+  modelAccessLogin?.addEventListener('click', () => chooseModelAccess('login'));
+  modelAccessGateway?.addEventListener('click', () => chooseModelAccess('gateway'));
+  modelAccessUrl?.addEventListener('input', renderModelAccess);
+  modelAccessKey?.addEventListener('input', renderModelAccess);
+  modelAccessSave?.addEventListener('click', async () => {
+    const apiFn = typeof window !== 'undefined' ? window.contextMeterAPI?.modelAccessSettings : null;
+    if (typeof apiFn !== 'function') {
+      showModelAccessResult(t('msg.noHostBridge'));
+      return;
+    }
+    modelAccessSaving = true;
+    renderModelAccess();
+    try {
+      const payload = { mode: modelAccessMode, gatewayUrl: modelAccessUrl?.value || '' };
+      if (modelAccessKey?.value) payload.apiKey = modelAccessKey.value;
+      const res = await apiFn(payload);
+      if (!res?.ok) throw new Error(res?.error || t('msg.saveFail'));
+      savedModelAccess = res.data;
+      modelAccessMode = res.data.mode === 'gateway' ? 'gateway' : 'login';
+      if (modelAccessUrl) modelAccessUrl.value = res.data.gatewayUrl || '';
+      if (modelAccessKey) modelAccessKey.value = '';
+      showModelAccessResult(t(res.data.restartRequired ? 'modelAccess.savedPending' : 'modelAccess.saved'));
+    } catch (error) {
+      showModelAccessResult(error?.message || t('msg.saveFail'));
+    } finally {
+      modelAccessSaving = false;
+      renderModelAccess();
+    }
+  });
+  modelAccessRestart?.addEventListener('click', async () => {
+    if (modelAccessRestarting) return;
+    modelAccessRestarting = true;
+    renderModelAccess();
+    try {
+      const res = await invokeRestartHostApi();
+      if (!res?.ok || res.supported === false) {
+        modelAccessRestarting = false;
+        renderModelAccess();
+        showModelAccessResult(res?.error || t('msg.noHostBridge'));
+      }
+    } catch (error) {
+      modelAccessRestarting = false;
+      renderModelAccess();
+      showModelAccessResult(error?.message || t('msg.noHostBridge'));
+    }
+  });
+  renderModelAccess();
+  void refreshModelAccess();
+
+  // -------------------------------------------------------------
   // 模块 1.2: 防休眠与熄屏策略（即时生效，无需重启）
   // -------------------------------------------------------------
   const sleepBlockerCard = el('sleep-blocker-card');
@@ -18593,6 +18771,7 @@
     { cardId: 'hakimi-upgrade-card', toggleId: 'btn-collapse-hakimi-upgrade', bodyId: 'hakimi-upgrade-body' },
     { cardId: 'sleep-blocker-card', toggleId: 'btn-collapse-sleep-blocker', bodyId: 'sleep-blocker-body' },
     { cardId: 'window-tabs-card', toggleId: 'btn-collapse-window-tabs', bodyId: 'window-tabs-body' },
+    { cardId: 'model-access-card', toggleId: 'btn-collapse-model-access', bodyId: 'model-access-body' },
     { cardId: 'network-settings-card', toggleId: 'btn-collapse-network-settings', bodyId: 'network-settings-body' },
     { cardId: 'client-lang-card', toggleId: 'btn-collapse-client-lang', bodyId: 'client-lang-body' },
     { cardId: 'cli-unlock-card', toggleId: 'btn-collapse-cli-unlock', bodyId: 'cli-unlock-body' },
@@ -19563,7 +19742,7 @@
   }
 
   function openGithubRepo(pathSuffix = '') {
-    const url = 'https://github.com/cli117/antigravity-hakimi' + pathSuffix;
+    const url = 'https://github.com/SummerSec/antigravity-hakimi' + pathSuffix;
     if (typeof window !== 'undefined' && typeof window.contextMeterAPI?.openExternal === 'function') {
       window.contextMeterAPI.openExternal(url);
     } else {

@@ -58,6 +58,7 @@ const PAYLOAD_FILES = [
   'hakimi-builder.js',
   'hakimi-codesign.js',
   'hakimi-icon-manager.js',
+  'hakimi-model-access.js',
   'hakimi-network.js',
   'hakimi-power-save.js',
   'hakimi-window-tabs.js',
