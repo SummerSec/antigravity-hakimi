@@ -1575,7 +1575,7 @@
   }
 
   function openGithubRepo(pathSuffix = '') {
-    const url = 'https://github.com/cli117/antigravity-hakimi' + pathSuffix;
+    const url = 'https://github.com/SummerSec/antigravity-hakimi' + pathSuffix;
     if (typeof window !== 'undefined' && typeof window.contextMeterAPI?.openExternal === 'function') {
       window.contextMeterAPI.openExternal(url);
     } else {

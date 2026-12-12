@@ -825,17 +825,17 @@ test('meter-enhance ps lookup preserves UTF-8 non-ASCII bundle paths under strip
   }
 });
 
-test('panel GitHub links and external URL allowlist point to cli117/antigravity-hakimi', () => {
+test('panel GitHub links and external URL allowlist point to SummerSec/antigravity-hakimi', () => {
   const mainJs = fs.readFileSync(path.join(ROOT, 'src', 'renderer', 'main.js'), 'utf8');
   const renderedJs = fs.readFileSync(path.join(ROOT, 'payload', 'dist', 'meter-renderer.js'), 'utf8');
 
   assert.ok(
-    mainJs.includes('https://github.com/cli117/antigravity-hakimi'),
-    'src/renderer/main.js should point openGithubRepo to cli117/antigravity-hakimi'
+    mainJs.includes('https://github.com/SummerSec/antigravity-hakimi'),
+    'src/renderer/main.js should point openGithubRepo to SummerSec/antigravity-hakimi'
   );
   assert.ok(
-    renderedJs.includes('https://github.com/cli117/antigravity-hakimi'),
-    'payload/dist/meter-renderer.js should point openGithubRepo to cli117/antigravity-hakimi'
+    renderedJs.includes('https://github.com/SummerSec/antigravity-hakimi'),
+    'payload/dist/meter-renderer.js should point openGithubRepo to SummerSec/antigravity-hakimi'
   );
   assert.equal(
     mainJs.includes('elviscjn-cjn/antigravity-context-viewer'),
@@ -843,11 +843,11 @@ test('panel GitHub links and external URL allowlist point to cli117/antigravity-
     'src/renderer/main.js should not retain upstream repo URL in openGithubRepo'
   );
 
-  assert.equal(meterCore.isValidExternalUrl('https://github.com/cli117/antigravity-hakimi'), true);
-  assert.equal(meterCore.isValidExternalUrl('https://github.com/cli117/antigravity-hakimi/issues'), true);
+  assert.equal(meterCore.isValidExternalUrl('https://github.com/SummerSec/antigravity-hakimi'), true);
+  assert.equal(meterCore.isValidExternalUrl('https://github.com/SummerSec/antigravity-hakimi/issues'), true);
   assert.equal(meterCore.isValidExternalUrl('https://linux.do/t/topic/3117832'), true);
   assert.equal(meterCore.isValidExternalUrl('https://github.com/elviscjn-cjn/antigravity-context-viewer'), false);
-  assert.equal(meterCore.isValidExternalUrl('https://github.com/cli117/other-repo'), false);
+  assert.equal(meterCore.isValidExternalUrl('https://github.com/SummerSec/other-repo'), false);
 });
 
 test('meter-core analyzeSteps computes session groups and calculateIntervalTokens aggregates pure tokens', () => {

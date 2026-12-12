@@ -107,6 +107,142 @@
   void refreshNetworkSettings();
 
   // -------------------------------------------------------------
+  // 模型接入：登录，或自定义网关地址与 API Key
+  // -------------------------------------------------------------
+  const modelAccessCard = el('model-access-card');
+  const modelAccessLogin = el('btn-model-access-login');
+  const modelAccessGateway = el('btn-model-access-gateway');
+  const modelAccessFields = el('model-access-gateway-fields');
+  const modelAccessUrl = el('model-access-url');
+  const modelAccessKey = el('model-access-key');
+  const modelAccessBadge = el('model-access-badge');
+  const modelAccessSave = el('model-access-save');
+  const modelAccessRestart = el('model-access-restart');
+  const modelAccessResult = el('model-access-result');
+  let savedModelAccess = null;
+  let modelAccessMode = 'login';
+  let modelAccessSaving = false;
+  let modelAccessRestarting = false;
+
+  function setModelAccessPressed(btn, active) {
+    if (!btn) return;
+    btn.classList?.toggle('active', active);
+    btn.setAttribute?.('aria-pressed', String(active));
+  }
+
+  function renderModelAccess() {
+    if (!modelAccessCard) return;
+    modelAccessCard.hidden = Boolean(getRemoteSshMeta());
+    const gateway = modelAccessMode === 'gateway';
+    setModelAccessPressed(modelAccessLogin, !gateway);
+    setModelAccessPressed(modelAccessGateway, gateway);
+    if (modelAccessFields) modelAccessFields.hidden = !gateway;
+    const dirty = !savedModelAccess || modelAccessMode !== savedModelAccess.mode
+      || (modelAccessUrl?.value || '').trim() !== (savedModelAccess.gatewayUrl || '')
+      || Boolean(modelAccessKey?.value);
+    const pending = Boolean(savedModelAccess?.restartRequired);
+    if (modelAccessUrl) modelAccessUrl.disabled = modelAccessSaving || modelAccessRestarting || !gateway;
+    if (modelAccessKey) modelAccessKey.disabled = modelAccessSaving || modelAccessRestarting || !gateway;
+    if (modelAccessLogin) modelAccessLogin.disabled = modelAccessSaving || modelAccessRestarting;
+    if (modelAccessGateway) modelAccessGateway.disabled = modelAccessSaving || modelAccessRestarting;
+    if (modelAccessSave) modelAccessSave.disabled = modelAccessSaving || modelAccessRestarting || !savedModelAccess || !dirty;
+    if (modelAccessRestart) {
+      modelAccessRestart.hidden = dirty || !pending;
+      modelAccessRestart.disabled = modelAccessSaving || modelAccessRestarting || dirty || !pending;
+    }
+    if (modelAccessBadge && savedModelAccess) {
+      let status = 'login';
+      if (dirty) status = 'unsaved';
+      else if (pending) status = 'pending';
+      else if (savedModelAccess.mode === 'gateway') status = 'gateway';
+      modelAccessBadge.textContent = t(`modelAccess.${status}`);
+      modelAccessBadge.className = `key-pill ${dirty || pending ? 'pill-warn' : 'pill-ok'}`;
+    }
+  }
+
+  function showModelAccessResult(text) {
+    if (!modelAccessResult) return;
+    modelAccessResult.textContent = text;
+    modelAccessResult.hidden = !text;
+  }
+
+  async function refreshModelAccess() {
+    if (!modelAccessCard || getRemoteSshMeta()) return;
+    const apiFn = typeof window !== 'undefined' ? window.contextMeterAPI?.modelAccessSettings : null;
+    if (typeof apiFn !== 'function') {
+      if (modelAccessBadge) modelAccessBadge.textContent = t('mod.readFail');
+      showModelAccessResult(t('msg.noHostBridge'));
+      return;
+    }
+    try {
+      const res = await apiFn();
+      if (!res?.ok) throw new Error(res?.error || t('mod.readFail'));
+      savedModelAccess = res.data;
+      modelAccessMode = res.data.mode === 'gateway' ? 'gateway' : 'login';
+      if (modelAccessUrl) modelAccessUrl.value = res.data.gatewayUrl || '';
+      if (modelAccessKey) modelAccessKey.value = '';
+      showModelAccessResult(res.data.initError || '');
+      renderModelAccess();
+    } catch (error) {
+      if (modelAccessBadge) modelAccessBadge.textContent = t('mod.readFail');
+      showModelAccessResult(error?.message || t('mod.readFail'));
+    }
+  }
+
+  function chooseModelAccess(mode) {
+    modelAccessMode = mode === 'gateway' ? 'gateway' : 'login';
+    renderModelAccess();
+  }
+  modelAccessLogin?.addEventListener('click', () => chooseModelAccess('login'));
+  modelAccessGateway?.addEventListener('click', () => chooseModelAccess('gateway'));
+  modelAccessUrl?.addEventListener('input', renderModelAccess);
+  modelAccessKey?.addEventListener('input', renderModelAccess);
+  modelAccessSave?.addEventListener('click', async () => {
+    const apiFn = typeof window !== 'undefined' ? window.contextMeterAPI?.modelAccessSettings : null;
+    if (typeof apiFn !== 'function') {
+      showModelAccessResult(t('msg.noHostBridge'));
+      return;
+    }
+    modelAccessSaving = true;
+    renderModelAccess();
+    try {
+      const payload = { mode: modelAccessMode, gatewayUrl: modelAccessUrl?.value || '' };
+      if (modelAccessKey?.value) payload.apiKey = modelAccessKey.value;
+      const res = await apiFn(payload);
+      if (!res?.ok) throw new Error(res?.error || t('msg.saveFail'));
+      savedModelAccess = res.data;
+      modelAccessMode = res.data.mode === 'gateway' ? 'gateway' : 'login';
+      if (modelAccessUrl) modelAccessUrl.value = res.data.gatewayUrl || '';
+      if (modelAccessKey) modelAccessKey.value = '';
+      showModelAccessResult(t(res.data.restartRequired ? 'modelAccess.savedPending' : 'modelAccess.saved'));
+    } catch (error) {
+      showModelAccessResult(error?.message || t('msg.saveFail'));
+    } finally {
+      modelAccessSaving = false;
+      renderModelAccess();
+    }
+  });
+  modelAccessRestart?.addEventListener('click', async () => {
+    if (modelAccessRestarting) return;
+    modelAccessRestarting = true;
+    renderModelAccess();
+    try {
+      const res = await invokeRestartHostApi();
+      if (!res?.ok || res.supported === false) {
+        modelAccessRestarting = false;
+        renderModelAccess();
+        showModelAccessResult(res?.error || t('msg.noHostBridge'));
+      }
+    } catch (error) {
+      modelAccessRestarting = false;
+      renderModelAccess();
+      showModelAccessResult(error?.message || t('msg.noHostBridge'));
+    }
+  });
+  renderModelAccess();
+  void refreshModelAccess();
+
+  // -------------------------------------------------------------
   // 模块 1.2: 防休眠与熄屏策略（即时生效，无需重启）
   // -------------------------------------------------------------
   const sleepBlockerCard = el('sleep-blocker-card');
@@ -1737,6 +1873,7 @@
     { cardId: 'hakimi-upgrade-card', toggleId: 'btn-collapse-hakimi-upgrade', bodyId: 'hakimi-upgrade-body' },
     { cardId: 'sleep-blocker-card', toggleId: 'btn-collapse-sleep-blocker', bodyId: 'sleep-blocker-body' },
     { cardId: 'window-tabs-card', toggleId: 'btn-collapse-window-tabs', bodyId: 'window-tabs-body' },
+    { cardId: 'model-access-card', toggleId: 'btn-collapse-model-access', bodyId: 'model-access-body' },
     { cardId: 'network-settings-card', toggleId: 'btn-collapse-network-settings', bodyId: 'network-settings-body' },
     { cardId: 'client-lang-card', toggleId: 'btn-collapse-client-lang', bodyId: 'client-lang-body' },
     { cardId: 'cli-unlock-card', toggleId: 'btn-collapse-cli-unlock', bodyId: 'cli-unlock-body' },

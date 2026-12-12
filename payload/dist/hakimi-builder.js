@@ -30,7 +30,7 @@ const upgradeHelper = require('./hakimi-upgrade-helper');
 
 const DEFAULT_OFFICIAL_FEED_URL =
   'https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/manifest/';
-const GITHUB_OWNER = 'cli117';
+const GITHUB_OWNER = 'SummerSec';
 const GITHUB_REPO = 'antigravity-hakimi';
 const GITHUB_BRANCH = 'main';
 const GOOGLE_TEAM_ID = 'EQHXZ8M8AV';

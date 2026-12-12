@@ -402,7 +402,7 @@ test('official manifest YAML parsing, URL allowlist, SHA-512 verification, and G
         (c) =>
           `  <entry>\n` +
           `    <id>tag:github.com,2008:Grit::Commit/${c.sha}</id>\n` +
-          `    <link type="text/html" rel="alternate" href="https://github.com/cli117/antigravity-hakimi/commit/${c.sha}"/>\n` +
+          `    <link type="text/html" rel="alternate" href="https://github.com/SummerSec/antigravity-hakimi/commit/${c.sha}"/>\n` +
           `    <title>${c.title || 'commit'}</title>\n` +
           `    <updated>${c.date || '2026-11-25T10:00:00Z'}</updated>\n` +
           `  </entry>`

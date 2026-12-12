@@ -11,6 +11,7 @@ const PROJECT_VERSION = '0.8.3';
 const DEFAULT_CONFIG = {
   schemaVersion: SCHEMA_VERSION,
   networkProxy: { enabled: false, url: '' },
+  modelAccess: { mode: 'login', gatewayUrl: '' },
   sleepBlocker: { keepDisplayAwake: false },
   windowTabs: { mode: 'off', alwaysShowTabBar: true },
   modules: {
@@ -48,6 +49,16 @@ function normalizeStoredNetworkProxy(raw) {
   };
 }
 
+function normalizeStoredModelAccess(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ...DEFAULT_CONFIG.modelAccess };
+  }
+  return {
+    mode: raw.mode === 'gateway' ? 'gateway' : 'login',
+    gatewayUrl: typeof raw.gatewayUrl === 'string' ? raw.gatewayUrl.trim() : '',
+  };
+}
+
 function normalizeStoredSleepBlocker(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return { ...DEFAULT_CONFIG.sleepBlocker };
@@ -77,6 +88,7 @@ function loadModulesConfig() {
       const parsed = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
       if (parsed && parsed.modules) {
         current.networkProxy = normalizeStoredNetworkProxy(parsed.networkProxy);
+        current.modelAccess = normalizeStoredModelAccess(parsed.modelAccess);
         current.sleepBlocker = normalizeStoredSleepBlocker(parsed.sleepBlocker);
         current.windowTabs = normalizeStoredWindowTabs(parsed.windowTabs);
         current.modules.meter = Object.assign(
@@ -107,6 +119,7 @@ function saveModulesConfig(cfg) {
   const sanitized = {
     schemaVersion: SCHEMA_VERSION,
     networkProxy: normalizeStoredNetworkProxy(cfg?.networkProxy),
+    modelAccess: normalizeStoredModelAccess(cfg?.modelAccess),
     sleepBlocker: normalizeStoredSleepBlocker(cfg?.sleepBlocker),
     windowTabs: normalizeStoredWindowTabs(cfg?.windowTabs),
     modules: {

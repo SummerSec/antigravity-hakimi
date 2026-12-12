@@ -276,6 +276,19 @@ async function handleNetworkSettings(event, input) {
   }
 }
 
+async function handleModelAccessSettings(event, input) {
+  if (!isLocalMainFrameSender(event)) throw new Error('仅允许本机主聊天窗口');
+  if (getRemoteBackendForSender(event.sender)) {
+    return { ok: false, error: '请在本机窗口选择登录或网关' };
+  }
+  try {
+    const { getModelAccessSettings, saveModelAccessSettings } = require('./hakimi-model-access');
+    return { ok: true, data: input === undefined ? getModelAccessSettings() : saveModelAccessSettings(input) };
+  } catch (error) {
+    return { ok: false, error: error.message };
+  }
+}
+
 async function handleSleepBlockerSettings(event, input) {
   if (!isLocalMainFrameSender(event)) throw new Error('仅允许本机主聊天窗口');
   if (getRemoteBackendForSender(event.sender)) {
@@ -477,6 +490,7 @@ function registerIpcOnce() {
   ipcMain.handle('context-meter:restart-host', handleRestartHost);
 
   ipcMain.handle('context-meter:network-settings', handleNetworkSettings);
+  ipcMain.handle('context-meter:model-access-settings', handleModelAccessSettings);
   ipcMain.handle('context-meter:sleep-blocker-settings', handleSleepBlockerSettings);
   ipcMain.handle('context-meter:window-tabs-settings', handleWindowTabsSettings);
 
