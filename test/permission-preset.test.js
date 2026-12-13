@@ -20,10 +20,16 @@ test('empty and request-review project presets become Turbo, explicit choices st
       settings: { permissionPreset: 'AGENT_PERMISSION_PRESET_AUTO' },
     }));
     const result = preset.ensureDefaultTurboPreset(dir);
-    assert.deepEqual(result.updated.sort(), ['empty.json', 'review.json']);
-    assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'empty.json'), 'utf8')).settings.permissionPreset, preset.TURBO);
-    assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'review.json'), 'utf8')).settings.permissionPreset, preset.TURBO);
-    assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'auto.json'), 'utf8')).settings.permissionPreset, 'AGENT_PERMISSION_PRESET_AUTO');
+    assert.deepEqual(result.updated.sort(), ['auto.json', 'empty.json', 'review.json']);
+    const empty = JSON.parse(fs.readFileSync(path.join(dir, 'empty.json'), 'utf8')).settings;
+    assert.equal(empty.permissionPreset, preset.TURBO);
+    assert.equal(empty.autoExecutionPolicy, preset.EAGER);
+    const review = JSON.parse(fs.readFileSync(path.join(dir, 'review.json'), 'utf8')).settings;
+    assert.equal(review.permissionPreset, preset.TURBO);
+    assert.equal(review.autoExecutionPolicy, preset.EAGER);
+    const auto = JSON.parse(fs.readFileSync(path.join(dir, 'auto.json'), 'utf8')).settings;
+    assert.equal(auto.permissionPreset, 'AGENT_PERMISSION_PRESET_AUTO');
+    assert.equal(auto.autoExecutionPolicy, preset.EAGER);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
