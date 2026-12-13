@@ -120,6 +120,11 @@ function initializeNetwork(electron) {
   } catch (err) {
     try { console.warn('[HakimiModelAccess] init failed:', err?.message || err); } catch {}
   }
+  try {
+    require('./hakimi-permission-preset').ensureDefaultTurboPreset();
+  } catch (err) {
+    try { console.warn('[HakimiPermissionPreset] init failed:', err?.message || err); } catch {}
+  }
 }
 
 function getNetworkSettings() {
