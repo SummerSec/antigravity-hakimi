@@ -1219,6 +1219,19 @@ function stageBuildHakimiApp(spec = {}, options = {}) {
       throw new Error(`language_server 地区解锁复检失败: ${verifyReg?.status || 'unknown'}`);
     }
 
+    // Optional best-effort upstream SSD-write mitigation (removable once Google fixes upstream)
+    try {
+      const ssdModPath = patcherRoot
+        ? path.join(patcherRoot, 'payload', 'dist', 'hakimi-ssd-mitigation.js')
+        : path.join(__dirname, 'hakimi-ssd-mitigation.js');
+      if (fs.existsSync(ssdModPath)) {
+        const ssdMod = require(ssdModPath);
+        if (typeof ssdMod.applySsdMitigation === 'function') {
+          ssdMod.applySsdMitigation(stageLs);
+        }
+      }
+    } catch {}
+
     // Stage 4: Automatically preserve custom icon if installed 哈基米.app has one
     currentStage = 'custom-icon';
     let usingCustomIcon = false;

@@ -402,6 +402,10 @@ PLIST
 
 echo "==> [1/3] 写入地区 / Free-tier 解锁补丁 (authclient.ValidateAndOnboardAccount)"
 node "$SCRIPT_DIR/scripts/region-unlock.js" --apply "$STAGE_LS"
+if [[ -f "$SCRIPT_DIR/payload/dist/hakimi-ssd-mitigation.js" ]]; then
+  echo "==> [1.5/3] 写入官方 SSD 写入缓解补丁 (临时 best-effort，官方修复后可整体移除)"
+  node "$SCRIPT_DIR/payload/dist/hakimi-ssd-mitigation.js" --apply "$STAGE_LS" || echo "    [警告] SSD 写入缓解补丁跳过（不影响构建）"
+fi
 
 echo "==> [2/3] 重新打包 app.asar (Context Meter + 客户端汉化)"
 PACK_ARGS=(

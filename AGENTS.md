@@ -150,3 +150,28 @@ npm run unlock:cli
 5. **Remote SSH 远端引导与窗口隔离约束**
    - `meter-ssh.js` 注入 `dist/remote/bootstrapScript.js` 的 POSIX `sh` 代码必须在 `set -u` 下安全运行，且**严禁向 stdout 打印任何内容**（否则会破坏 Antigravity 的 `parseBootstrapLine` 通信协议）；远端补丁日志统一写入 `$agy_datadir/hakimi-patch.log`，失败必须 fail-open 并写 `.hakimi_skip` 防止无限重启循环。
    - `meter-main.js` 与 `local-api.js` 必须通过 `windowBackends.remoteBackendOf` 严格区分本机窗口与 SSH 窗口：**禁止**让 SSH 窗口的 `127.0.0.1:<remotePort>` 写入 `local-api.setLastKnownOrigin()` 或被 `findOriginFromElectronWebContents()` 误选；`shouldInterceptWindowClose()` 必须对 SSH 窗口直接返回 `false`，避免关闭 SSH 窗口时被隐藏而无法触发 `disposeHost`；`hakimi-network.configureProxySession()` 与 `meter-main.js` 绑定阶段必须额外以 `isRemoteSession(ses)` / `isLocalAppWindow(win)` / `ses !== defaultSession` 守卫（因为 `installContextMeter` 在 `remoteManager` 调用 `registerRemoteWindow` 之前执行），严禁自定义代理覆盖 SSH 分区会话的 SOCKS5 通道。
+
+---
+
+## 6. 临时上游补丁：官方 SSD 写入放大缓解（上游修复后整体删除）
+
+本节记录一项**临时性、best-effort、可整体移除**的二进制缓解模块，用于缓解 Google 官方 Antigravity Go 二进制（`language_server` 与 `agy` CLI，macOS ARM64 Mach-O）中的 3 处高频写盘放大问题：
+
+- `dbtrajectory.setPageSizeAndWAL`：`"PRAGMA page_size = 32768"` → `"PRAGMA page_size =  4096"`（等长 24 字节，新建对话库 WAL 写放大降 8×）。
+- `tools.(*RunCommandTool).Execute`：`commandOutputStreamer` 流式落库间隔 `150ms` → `2s`。
+- `tools.(*runningCommand).waitInBackground`：后台任务 `task-*.log` 覆写 ticker `1s` → `~10s`。
+
+### 运行与判定规则
+- 该逻辑严格隔离在独立文件 `payload/dist/hakimi-ssd-mitigation.js` 中，所有接入点均为 best-effort（任一位点在上游修复或重构后自动跳过，**不得阻断构建、自更新或地区解锁**）。
+- 可通过 `node payload/dist/hakimi-ssd-mitigation.js --analyze <官方 language_server 或 agy 路径>` 检查上游是否已修复：当桌面端与 `agy` CLI 渠道均已稳定切至官方修复版本（3 处位点全部返回 `skipped` / `upstream_changed_or_fixed`，或实测上游已改为 4 KB 页与增量/低频写盘）后，应直接整体删除本补丁，**不要为其堆叠历史兼容分支**。
+
+### 上游修复后的完整清理清单
+确认官方已修复并全渠道稳定后，按以下清单一次性彻底移除：
+1. 删除独立模块：`payload/dist/hakimi-ssd-mitigation.js`。
+2. 删除对应单测：`test/ssd-mitigation.test.js`。
+3. 移除以下 4 处最小接入点：
+   - `payload/dist/hakimi-asar-packer.js`：`PAYLOAD_FILES` 中的 `'hakimi-ssd-mitigation.js'`。
+   - `build-hakimi.sh`：紧跟 `region-unlock.js` 之后的 `hakimi-ssd-mitigation.js` 调用块。
+   - `payload/dist/hakimi-builder.js`：Stage 3 `region-unlock` 复检后的可选 `hakimi-ssd-mitigation.js` 调用块。
+   - `payload/dist/meter-cli-unlock.js`：`analyzeAgyCli` 与 `applyAgyCliUnlock` 中的可选 `hakimi-ssd-mitigation` 调用块及 `ssdPatchedSites` 文案分支。
+4. **清理完上述文件与接入点后，同步将 `AGENTS.md` 中的整个第 6 节一并删除**，不留废弃说明。

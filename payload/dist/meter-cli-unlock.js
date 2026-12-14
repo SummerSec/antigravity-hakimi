@@ -320,6 +320,16 @@ function analyzeAgyCli(binaryPathOrOpts = null, maybeOpts = {}) {
     reason = regionUnlock.error || regionUnlock.reason || null;
   }
 
+  let ssdMitigation = null;
+  if (container.format === 'Mach-O' && container.arch === 'arm64') {
+    try {
+      const ssdMod = require('./hakimi-ssd-mitigation');
+      if (typeof ssdMod.analyzeSsdMitigation === 'function') {
+        ssdMitigation = ssdMod.analyzeSsdMitigation(buf);
+      }
+    } catch {}
+  }
+
   return {
     ok: true,
     found: true,
@@ -333,6 +343,7 @@ function analyzeAgyCli(binaryPathOrOpts = null, maybeOpts = {}) {
     sha256: sha256Buffer(buf),
     totalSymbols,
     regionUnlock,
+    ...(ssdMitigation ? { ssdMitigation } : {}),
     brokenSymlinks: detected.brokenSymlinks,
   };
 }
@@ -506,6 +517,20 @@ function applyAgyCliUnlock(options = {}) {
     }
   }
 
+  // Optional best-effort upstream SSD-write mitigation (removable once Google fixes upstream)
+  let ssdPatchedSites = [];
+  if (pre.format === 'Mach-O' && pre.arch === 'arm64') {
+    try {
+      const ssdMod = require('./hakimi-ssd-mitigation');
+      if (typeof ssdMod.applySsdMitigationToBuffer === 'function') {
+        const ssdRes = ssdMod.applySsdMitigationToBuffer(buf);
+        if (ssdRes && ssdRes.ok && ssdRes.changed && Array.isArray(ssdRes.appliedSites)) {
+          ssdPatchedSites = ssdRes.appliedSites;
+        }
+      }
+    } catch {}
+  }
+
   const afterSha = sha256Buffer(buf);
   let signed = false;
   const changed = afterSha !== beforeSha;
@@ -522,6 +547,17 @@ function applyAgyCliUnlock(options = {}) {
 
   const afterAnalysis = analyzeAgyCli(realTarget, options);
 
+  let message;
+  if (changed && patchedHooks.length > 0 && ssdPatchedSites.length > 0) {
+    message = `已完成 agy CLI (${pre.format} ${pre.arch}) 地区解锁 (${patchedHooks.join(', ')}) 与 SSD 写入缓解 (${ssdPatchedSites.join(', ')})`;
+  } else if (changed && patchedHooks.length > 0) {
+    message = `已完成 agy CLI (${pre.format} ${pre.arch}) 地区解锁 (${patchedHooks.join(', ')})`;
+  } else if (changed && ssdPatchedSites.length > 0) {
+    message = `已完成 agy CLI (${pre.format} ${pre.arch}) SSD 写入缓解 (${ssdPatchedSites.join(', ')})（地区解锁已生效）`;
+  } else {
+    message = `agy CLI (${pre.format} ${pre.arch}) 已处于地区解锁状态`;
+  }
+
   return {
     ok: true,
     found: true,
@@ -534,12 +570,11 @@ function applyAgyCliUnlock(options = {}) {
     signed,
     backupPath,
     patchedHooks,
+    ...(ssdPatchedSites.length > 0 ? { ssdPatchedSites } : {}),
     beforeSha256: beforeSha,
     afterSha256: afterSha,
     analysis: afterAnalysis,
-    message: changed
-      ? `已完成 agy CLI (${pre.format} ${pre.arch}) 地区解锁 (${patchedHooks.join(', ')})`
-      : `agy CLI (${pre.format} ${pre.arch}) 已处于地区解锁状态`,
+    message,
   };
 }
 
