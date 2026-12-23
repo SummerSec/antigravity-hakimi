@@ -657,6 +657,7 @@
     try { if (typeof syncCodeBlockRunButtons === 'function') syncCodeBlockRunButtons(); } catch {}
     try { if (typeof syncModelVisibilityPanels === 'function') syncModelVisibilityPanels(); } catch {}
     try { if (typeof renderConvActionSettingsUI === 'function') renderConvActionSettingsUI(); } catch {}
+    try { if (typeof renderModelQuotaSettingsUI === 'function') renderModelQuotaSettingsUI(); } catch {}
     try { if (typeof renderQuotaCycleSettingsUI === 'function') renderQuotaCycleSettingsUI(); } catch {}
     try { if (typeof renderQuotaCycleCard === 'function') renderQuotaCycleCard(); } catch {}
     try {
@@ -734,14 +735,18 @@
     });
   }
 
-  // 模块 2: 客户端界面汉化 (AntigravityChinese)
+  // 模块 2: 客户端界面汉化 (官方语言包)
   // -------------------------------------------------------------
+  const clientLangCard = el('client-lang-card');
   const btnToggleChinese = el('btn-toggle-chinese');
   const chineseDrawerBody = el('chinese-drawer-body');
   const chineseDrawerArrow = el('chinese-drawer-arrow');
   const chineseBadge = el('chinese-badge');
   const chineseStatusDesc = el('chinese-status-desc');
   const btnToggleChineseModule = el('btn-toggle-chinese-module');
+  if (clientLangCard && typeof getRemoteSshMeta === 'function') {
+    clientLangCard.hidden = Boolean(getRemoteSshMeta());
+  }
 
   let isChineseExpanded = false;
   let currentChineseEnabled = false;
@@ -788,6 +793,9 @@
   }
 
   async function refreshModulesDisplay() {
+    if (clientLangCard && typeof getRemoteSshMeta === 'function') {
+      clientLangCard.hidden = Boolean(getRemoteSshMeta());
+    }
     try {
       const res = await invokeModulesApi('status');
       if (!res || !res.ok || !res.data) {
@@ -808,10 +816,11 @@
       currentChineseEnabled = Boolean(cfg.modules?.chinese?.enabled);
       // 判定宿主界面是否已翻译：定向检查系统导航、活动栏、菜单及操作按钮等固有系统壳层（排除用户消息内容区域）
       const isDomTranslated = (() => {
-        if (typeof window.__AGY_I18N_DATA__ !== 'undefined' || typeof window.__AGY_TRANSLATE_EL__ !== 'undefined') {
-          return true;
-        }
         try {
+          const docLang = String(document.documentElement?.lang || '').trim().toLowerCase();
+          if (docLang === 'zh' || docLang.startsWith('zh-')) {
+            return true;
+          }
           const systemContainers = document.querySelectorAll(
             "div[role='navigation'], nav, header, [role='banner'], aside, [data-testid*='sidebar'], [data-testid*='navigation'], [class*='@container/titlebar'], .monaco-workbench, .activitybar"
           );
@@ -1880,6 +1889,7 @@
     { cardId: 'accounts-settings-card', toggleId: 'btn-collapse-accounts-settings', bodyId: 'accounts-settings-body' },
     { cardId: 'hakimi-icon-card', toggleId: 'btn-collapse-hakimi-icon', bodyId: 'hakimi-icon-body' },
     { cardId: 'conv-actions-card', toggleId: 'btn-collapse-conv-actions', bodyId: 'conv-actions-body' },
+    { cardId: 'model-quota-settings-card', toggleId: 'btn-collapse-model-quota-settings', bodyId: 'model-quota-settings-body' },
     { cardId: 'quota-share-settings-card', toggleId: 'btn-collapse-quota-share', bodyId: 'quota-share-settings-body' },
   ];
 
